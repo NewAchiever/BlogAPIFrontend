@@ -1,12 +1,15 @@
 import { API_BASE_URL } from '@/config/api';
 import type { ApiResponse } from '@/shared/types';
+
 export const fetchAPI = async <T,>(
 urlEndPoint: string, 
 options: RequestInit = {},
 err: string,
 setIsLoggedIn:(isLoggedIn: boolean | null) => void,
-setIsAuthLoading:(isAuthLoading: boolean | null) => void
+setIsAuthLoading:(isAuthLoading: boolean | null) => void,
+setUnreadNotifications:(unreadNotifications: number) => void
 ): Promise<ApiResponse<T>> => {
+    
     try{
         const responseAPI = await fetch(`${API_BASE_URL}${urlEndPoint}`, {
             ...options,
@@ -15,7 +18,7 @@ setIsAuthLoading:(isAuthLoading: boolean | null) => void
 
         const response = await responseAPI.json();
         const isSessionActive = response.isSessionActive;
-        console.log("calling: ", urlEndPoint);
+
         if (response.isSessionActive === false) {
             setIsLoggedIn(false);
             setIsAuthLoading(false);
@@ -23,7 +26,7 @@ setIsAuthLoading:(isAuthLoading: boolean | null) => void
             setIsLoggedIn(true);
             setIsAuthLoading(false);
         }
-
+        setUnreadNotifications(response.unreadNotifications);
         const success = responseAPI.ok;
         return {
             success: success,
@@ -35,6 +38,7 @@ setIsAuthLoading:(isAuthLoading: boolean | null) => void
 
     }
     catch(error){
+        setIsLoggedIn(false);
         return {
             success: false,
             data: null,

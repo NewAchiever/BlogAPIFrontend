@@ -13,6 +13,8 @@ type AuthContextType = {
         url: string,
         options?: RequestInit
     ) => Promise<any>;
+  unreadNotifications: number;
+  setUnreadNotifications: (unreadNotifications: number) => void;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -36,12 +38,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return savedUser ? true : false;
   });
   const [isAuthLoading, setIsAuthLoading] = useState<boolean | null>(true);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
+
   const callAPI = (
     url: string,
     options: RequestInit = {},
     err: string = "",
   ) => {
-    return fetchAPI(url, options, err, setIsLoggedIn, setIsAuthLoading);
+    return fetchAPI(url, options, err, setIsLoggedIn, setIsAuthLoading, setUnreadNotifications);
   }
   return (
     <AuthContext.Provider
@@ -52,7 +56,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setIsLoggedIn,
         setIsAuthLoading,
         isAuthLoading,
-        callAPI
+        callAPI,
+        unreadNotifications,
+        setUnreadNotifications
       }}
     >
       {children}

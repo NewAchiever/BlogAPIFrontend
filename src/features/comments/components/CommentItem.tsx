@@ -1,5 +1,6 @@
 import { Heart, Reply, Send, User, ChevronDown } from 'lucide-react';
 import { type commentComponentProps } from '../types';
+import { useAuth } from '@/app/context/AuthContext';
 
 
 
@@ -18,6 +19,7 @@ export default function CommentItem({
     setIsSubmitting
 }: commentComponentProps) {
   const indent = "ml-" + depth;
+  const { user } = useAuth();
   return(
     <>
             <div key={comment.id} className={`${indent} bg-white p-4 rounded-lg border border-slate-100 shadow-sm`}>
@@ -72,7 +74,7 @@ export default function CommentItem({
                           <div className="p-1.5 bg-slate-100 rounded-full text-slate-500">
                             <User className="w-4 h-4"/>
                           </div>
-                          <span className="font-semibold text-slate-800 text-sm">Author name</span>
+                          <span className="font-semibold text-slate-800 text-sm capitalize">{user?.username}</span>
                         </div>
                   <div className='flex flex-row gap-2'>
                     <textarea

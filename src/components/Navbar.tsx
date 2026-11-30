@@ -1,9 +1,17 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/app/context/AuthContext";
 import { PATHS } from "@/routes/routes.config";
+import { Bell } from "lucide-react";
+import { useState, useRef } from "react";
+import { useClickOutside } from '@/utils/useClickOutside';
+import NotificationContainer from "./NotificationContainer";
+
 function Navbar() {
-  const { user, setIsLoggedIn, isLoggedIn, isAuthLoading, setUser, callAPI } = useAuth();
+  const { unreadNotifications, isLoggedIn, isAuthLoading, setUser, callAPI } = useAuth();
   const navigate = useNavigate();
+  const [showNotificationContainer, setShowNotificationContainer] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<SVGSVGElement>(null);
   const handleLogout = async () => {
     try {
       const response = await callAPI('/auth/logout',
@@ -22,7 +30,15 @@ function Navbar() {
     }
   };
 
-    console.log("sdfsdf", isAuthLoading);
+    const toggleNotificationContainer = () => {
+      setShowNotificationContainer(!showNotificationContainer);
+    }
+
+    const closeNotificationContainer = () => {
+      setShowNotificationContainer(false);
+    }
+
+    useClickOutside(containerRef,triggerRef, showNotificationContainer, toggleNotificationContainer, closeNotificationContainer);
 
     return (
       <>
@@ -48,6 +64,13 @@ function Navbar() {
                         </div>
                         <div>
                             <Link to="/profile">Profile</Link>
+                        </div>
+                        <div className="relative inline-block">
+                          <div className="flex justify-center items-center absolute top-0 min-h-[15px] min-w-[15px] right-0 translate-x-1/2 -translate-y-1/2 border-[0.1px] border-white bg-red-900 font-bold-100 rounded-full">
+                            <div className="text-[12px] leading-none px-1">{unreadNotifications === 0 ? '' : unreadNotifications}</div>  
+                          </div>
+                          <Bell ref={triggerRef} onClick={toggleNotificationContainer}/>
+                          {showNotificationContainer && <NotificationContainer ref={containerRef}/>}
                         </div>
                         <div>
                             <Link to="/posts">My Posts</Link>

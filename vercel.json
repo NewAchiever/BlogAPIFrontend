@@ -13,6 +13,10 @@
       "destination": "https://privateblogapibackend-production.up.railway.app/comment/:path*"
     },
     {
+      "source": "/notification/:path*",
+      "destination": "https://privateblogapibackend-production.up.railway.app/notification/:path*"
+    },
+    {
       "source": "/user/:path*",
       "destination": "https://privateblogapibackend-production.up.railway.app/user/:path*"
     },
