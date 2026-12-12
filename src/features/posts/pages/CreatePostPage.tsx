@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useRef,useEffect, useState } from 'react';
 import { API_BASE_URL } from '@/config/api';
 import { useAuth } from '@/app/context/AuthContext';
 import { useNavigate, useBlocker } from 'react-router-dom';
 import usePageTitle from '@/shared/hooks/usePageTitle';
+import FullPostEditor from '../components/RichTextEditor';
+import { type EditorOutput } from '../components/RichTextEditor';
 // ==========================================
 // TYPES & INTERFACES
 // ==========================================
@@ -39,6 +41,13 @@ export default function CreatePostPage(){
     tags: '',
     isPublished: false,
   });
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [postId, setPostId] = useState<string | number | null>(null);
+  const [editorData, setEditorData] = useState<EditorOutput>({
+    html: '',
+    delta: { ops: [] },
+    pendingFiles: [],
+  });
   usePageTitle('Create Post');
   useEffect(() => {
     if (blocker.state === "blocked") {
@@ -66,12 +75,65 @@ export default function CreatePostPage(){
       .replace(/-+/g, '-');         // Remove consecutive hyphens
   };
 
+   // Prevent auto-save from firing on initial page load
+  const isDirtyRef = useRef(false);
+
+  // Reusable save function for both Auto-Save (draft) and Manual Submit (publish)
+  const savePost = async (status: 'draft' | 'published') => {
+    setSaveStatus('saving');
+    console.log(saveStatus);
+    try {
+      const formData = new FormData();
+      if (postId) formData.append('post_id', String(postId));
+      //formData.append('status', status);
+      //formData.append('title', title);
+      formData.append('html', editorData.html);
+      formData.append('delta', JSON.stringify(editorData.delta));
+
+      editorData.pendingFiles.forEach(({ blobUrl, file }, index) => {
+        formData.append(`images[${index}]`, file);
+        formData.append(`blob_urls[${index}]`, blobUrl);
+      });
+      console.log(formData);
+      const response = await callAPI('/post/autosavedraft', {
+        method: 'POST',
+        credentials: 'include',
+        body: formData,
+      });
+
+      const data = await response.json();
+      
+      // Save the returned post_id so future auto-saves UPDATE instead of INSERT
+      if (data.postId && !postId) {
+        setPostId(data.postId);
+      }
+
+      setSaveStatus('saved');
+    } catch (error) {
+      console.error('Save failed:', error);
+      setSaveStatus('error');
+    }
+  };
+
+  // 20-Second Debounced Auto-Save Effect
+  useEffect(() => {
+    if (!isDirtyRef.current) return;
+
+    const timer = setTimeout(() => {
+      savePost('draft');
+    }, 3000); // 20 seconds
+
+    // Clear timer if user types or edits again before 20s finishes
+    return () => clearTimeout(timer);
+  }, [editorData]);
+
+
   // Unified change handler for text inputs, select options, and checkboxes
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     const { name, value, type } = e.target;
-
+        isDirtyRef.current = true;
     if (type === 'checkbox') {
       const checked = (e.target as HTMLInputElement).checked;
       setFormData((prev) => ({ ...prev, [name]: checked }));
@@ -89,15 +151,18 @@ export default function CreatePostPage(){
 
   // Convert raw local file uploads into accessible DOM browser URLs for the preview column
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    isDirtyRef.current = true;
     const file = e.target.files?.[0];
     if (file) {
       const imageUrl = URL.createObjectURL(file);
       setFormData((prev) => ({ ...prev, coverImage: file, coverImageTmpPath: imageUrl }));
     }
+
   };
 
   // Reset the file selector view
   const clearCoverImage = () => {
+        isDirtyRef.current = true;
     setFormData((prev) => ({ ...prev, coverImage: null, coverImageTmpPath: "" }));
   };
 
@@ -119,8 +184,17 @@ export default function CreatePostPage(){
         }
     });
     
+    blogData.append('html', editorData.html);
+    blogData.append('delta', JSON.stringify(editorData.delta));
+
+    // Append active images from the editor
+    editorData.pendingFiles.forEach(({ blobUrl, file }, index) => {
+      blogData.append(`images[${index}]`, file);
+      blogData.append(`blob_urls[${index}]`, blobUrl);
+    });
+    
     try{
-      const response = await callAPI('/post/createpost',{
+      const response = await callAPI('/post/createpost_2',{
         method: 'POST',
         credentials: 'include',
         body: blogData
@@ -235,6 +309,23 @@ export default function CreatePostPage(){
                 </div>
               </div>
 
+                            {/* Excerpt Meta Field with Counter */}
+              <div>
+                <label htmlFor="excerpt" className="block text-sm font-medium text-gray-700 mb-1">Short Excerpt</label>
+                <textarea
+                  id="excerpt"
+                  name="excerpt"
+                  rows={2}
+                  maxLength={160}
+                  value={formData.excerpt}
+                  onChange={handleInputChange}
+                  placeholder="Provide a brief summary for card decks and SEO modules..."
+                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 text-sm"
+                />
+                <p className="text-right text-xs text-gray-400 mt-1">{formData.excerpt.length}/160 characters</p>
+              </div>
+
+
               {/* Dynamic Cover Image Drag/Upload Element Container */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Cover Image</label>
@@ -269,23 +360,8 @@ export default function CreatePostPage(){
                 )}
               </div>
 
-              {/* Excerpt Meta Field with Counter */}
-              <div>
-                <label htmlFor="excerpt" className="block text-sm font-medium text-gray-700 mb-1">Short Excerpt</label>
-                <textarea
-                  id="excerpt"
-                  name="excerpt"
-                  rows={2}
-                  maxLength={160}
-                  value={formData.excerpt}
-                  onChange={handleInputChange}
-                  placeholder="Provide a brief summary for card decks and SEO modules..."
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 text-sm"
-                />
-                <p className="text-right text-xs text-gray-400 mt-1">{formData.excerpt.length}/160 characters</p>
-              </div>
-
               {/* Main Text Content Input Panel Area */}
+{/*
               <div>
                 <label htmlFor="content" className="block text-sm font-medium text-gray-700 mb-1">Body Content</label>
                 <textarea
@@ -299,7 +375,8 @@ export default function CreatePostPage(){
                   className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono text-sm leading-relaxed"
                 />
               </div>
-
+*/}
+              <FullPostEditor onChange={setEditorData} isDirtyRef={isDirtyRef}/>
               {/* Multi-Tag Entry Input */}
               <div>
                 <label htmlFor="tags" className="block text-sm font-medium text-gray-700 mb-1">Tags (Comma-separated)</label>

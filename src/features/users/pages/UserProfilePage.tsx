@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { PATHS } from '@/routes/routes.config';
 import { type ApiError } from '@/shared/types';
 import { API_BASE_URL } from '@/config/api';
@@ -25,18 +25,38 @@ interface UserProfileState {
   profile_pic_file: File | undefined;
 }
 
+interface UserProfilePermission{
+  canEditBlogs: boolean,
+    canEditProfile: boolean,
+    canFollow: boolean,
+    canViewFollowedAuthors: boolean,
+    canViewPersonalBlogs: boolean,
+    canViewSavedPosts: boolean,
+    isAuthor: boolean
+}
+
 // ==========================================
 // COMPONENT
 // ==========================================
 export default function UserProfilePage() {
-  const { callAPI, setIsLoggedIn, setUser } = useAuth();
+  const { callAPI, setIsLoggedIn, setUser, user } = useAuth();
   const [profile, setProfile] = useState<UserProfileState>({
     username: "",
     email: "",
     profile_pic: "",
     profile_pic_file: undefined
   });
+  const [permissions, setPermissions] = useState<UserProfilePermission>({
+    canEditBlogs: false,
+    canEditProfile: false,
+    canFollow: false,
+    canViewFollowedAuthors: false,
+    canViewPersonalBlogs: false,
+    canViewSavedPosts: false,
+    isAuthor: false
+  })
   const [savedBlogs, setSavedBlogs] = useState<Post[]>([]);
+  const [authorBlogs, setAuthorBlogs] = useState<Post[]>([]);
   const [followedAuthors, setFollowedAuthors] = useState<FollowedAuthor[]>();
   const [isEditingProfile, setIsEditingProfile] = useState<boolean>(false);
   const [editForm, setEditForm] = useState<UserProfileState>({
@@ -48,8 +68,114 @@ export default function UserProfilePage() {
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [isLoading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'saved' | 'authors'>('saved');
+  const [activeTab, setActiveTab] = useState<'savedBlogs' | 'followedAuthors' | 'authorBlogs'>('savedBlogs');
   const navigate = useNavigate();
+  const ACTIVE_TAB_RESPONSE = {
+    savedBlogs: () => (
+      <div className="space-y-4">
+              {savedBlogs.length > 0 ? (
+                savedBlogs.map((blog) => (
+                  <div key={blog.id} onClick={() => navigate(`/post/${blog.id}`)} className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm flex items-center justify-between gap-4 transition-all hover:border-gray-300">
+                    <div className="flex flex-row gap-3 min-w-0">
+                      <div className='w-24'>
+                        <img
+                          src={blog.cover_image || undefined}
+                          crossOrigin="use-credentials"
+                          alt='coverPic'
+                          className=''
+                        />   
+                      </div>
+                      <div>
+                        <h3 className="text-base font-bold text-left text-gray-900 mt-2 truncate hover:text-blue-600 cursor-pointer">
+                          {blog.title}
+                        </h3>
+                        <span className='text-sm italic'>{blog.excerpt}</span>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleUnsaveBlog(blog.id)}
+                      className="text-xs font-medium text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-md transition-colors shrink-0"
+                    >
+                      Unsave
+                    </button>
+                  </div>
+                ))
+              ) : (
+                <div className="text-center py-12 bg-white rounded-lg border border-gray-200 text-gray-400">
+                  <p className="text-sm">You haven\'t saved any blog posts yet.</p>
+                </div>
+              )}
+            </div>
+    ),
+    followedAuthors: () => (
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              {(followedAuthors ?? []).length > 0 ? (
+                followedAuthors?.map((author) => (
+                  <div key={author.id} className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm flex flex-col items-center text-center transition-all hover:border-gray-300">
+                    <img 
+                      src={author.avatarUrl || undefined} 
+                      crossOrigin="use-credentials"
+                      alt={author.name} 
+                      className="w-16 h-16 rounded-full object-cover border border-gray-100 mb-3 shadow-xs"
+                    />
+                    <h3 className="text-sm font-bold text-gray-900">{author.name}</h3>
+                    <p className="text-xs text-gray-400 mb-4">{author.handle}</p>
+                    <button
+                      type="button"
+                      onClick={() => handleUnfollowAuthor(author.id)}
+                      className="w-full text-xs font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 px-3 py-2 rounded-md transition-colors"
+                    >
+                      Unfollow
+                    </button>
+                  </div>
+                ))
+              ) : (
+                <div className="col-span-full text-center py-12 bg-white rounded-lg border border-gray-200 text-gray-400">
+                  <p className="text-sm">You aren\'t following any authors yet.</p>
+                </div>
+              )}
+            </div>
+    ),
+    authorBlogs:  () => (
+      <div className="space-y-4">
+              {authorBlogs.length > 0 ? (
+                authorBlogs.map((blog) => (
+                  <div key={blog.id} onClick={() => navigate(`/post/${blog.id}`)} className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm flex items-center justify-between gap-4 transition-all hover:border-gray-300">
+                    <div className="flex flex-row gap-3 min-w-0">
+                      <div className='w-24'>
+                        <img
+                          src={blog.cover_image || undefined}
+                          crossOrigin="use-credentials"
+                          alt='coverPic'
+                          className=''
+                        />   
+                      </div>
+                      <div>
+                        <h3 className="text-base font-bold text-left text-gray-900 mt-2 truncate hover:text-blue-600 cursor-pointer">
+                          {blog.title}
+                        </h3>
+                        <span className='text-sm italic'>{blog.excerpt}</span>
+                      </div>
+                    </div>
+                    <Link to={PATHS.DRAFT_DETAIL(blog.id)} onClick={(e) => e.stopPropagation()}>
+                    <button
+                      type="button"                      
+                      className="text-xs font-medium text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-md transition-colors shrink-0"
+                    >
+                      Edit
+                    </button>
+                    </Link>
+                  </div>
+                ))
+              ) : (
+                <div className="text-center py-12 bg-white rounded-lg border border-gray-200 text-gray-400">
+                  <p className="text-sm">You don\'t have any blog posts yet.</p>
+                </div>
+              )}
+            </div>
+    )
+  }
   usePageTitle('Profile');
   // Loading User profile
    useEffect(() => {
@@ -57,9 +183,15 @@ export default function UserProfilePage() {
         try {
           setLoading(true);
           
-          const response = await callAPI('/user/getuserprofile',{
-              method: 'GET',
+          const response = await callAPI('/user/getprofile',{
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
               credentials: 'include',
+              body: JSON.stringify({
+                userId: user?.id
+              })
           });
   
           if (! response.isSessionActive) {
@@ -72,8 +204,10 @@ export default function UserProfilePage() {
             throw new Error(`Failed to fetch posts: ${response.statusText}`);
           }
           const data = response.data;
+          setPermissions(data.permissions);
           setProfile(data.user);
-          setSavedBlogs(data.savedPosts)
+          setSavedBlogs(data.savedPosts);
+          setAuthorBlogs(data.authorBlogs);
         } catch (err) {
           setError(err instanceof Error ? err.message : 'An unknown error occurred');
         } finally {
@@ -283,7 +417,7 @@ export default function UserProfilePage() {
             </div>
 
             {/* Right: Quick Action Buttons (Edit Profile & Change Password Anchor) */}
-            {!isEditingProfile && (
+            {!isEditingProfile && permissions.canEditProfile && (
               <div className="flex sm:flex-row md:flex-col gap-2 w-full md:w-auto shrink-0 pt-2">
                 <button
                   type="button"
@@ -307,95 +441,41 @@ export default function UserProfilePage() {
 
         {/* Tab Interface Navigation Strip Container */}
         <div className="border-b border-gray-200 mb-6 flex gap-6">
-          <button
-            onClick={() => setActiveTab('saved')}
+          { permissions.canViewSavedPosts && (<button
+            onClick={() => setActiveTab('savedBlogs')}
             className={`pb-3 text-sm font-medium border-b-2 transition-all ${
-              activeTab === 'saved' 
+              activeTab === 'savedBlogs' 
                 ? 'border-blue-600 text-blue-600' 
                 : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
             }`}
           >
             Saved Blogs ({savedBlogs.length})
-          </button>
-          <button
-            onClick={() => setActiveTab('authors')}
+          </button>) }
+          { permissions.canViewFollowedAuthors && (<button
+            onClick={() => setActiveTab('followedAuthors')}
             className={`pb-3 text-sm font-medium border-b-2 transition-all ${
-              activeTab === 'authors' 
+              activeTab === 'followedAuthors' 
                 ? 'border-blue-600 text-blue-600' 
                 : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
             }`}
           >
             Followed Authors ({followedAuthors?.length})
-          </button>
+          </button>)}
+          { permissions.canViewPersonalBlogs && (<button
+            onClick={() => setActiveTab('authorBlogs')}
+            className={`pb-3 text-sm font-medium border-b-2 transition-all ${
+              activeTab === 'authorBlogs' 
+                ? 'border-blue-600 text-blue-600' 
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            }`}
+          >
+            My Blogs ({authorBlogs?.length})
+          </button>)}
         </div>
 
         {/* Tab Feed Content View Window Block */}
         <div>
-          {activeTab === 'saved' ? (
-            <div className="space-y-4">
-              {savedBlogs.length > 0 ? (
-                savedBlogs.map((blog) => (
-                  <div key={blog.id} onClick={() => navigate(`/post/${blog.id}`)} className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm flex items-center justify-between gap-4 transition-all hover:border-gray-300">
-                    <div className="flex flex-row gap-3 min-w-0">
-                      <div className='w-24'>
-                        <img
-                          src={blog.cover_image || undefined}
-                          crossOrigin="use-credentials"
-                          alt='coverPic'
-                          className=''
-                        />   
-                      </div>
-                      <div>
-                        <h3 className="text-base font-bold text-left text-gray-900 mt-2 truncate hover:text-blue-600 cursor-pointer">
-                          {blog.title}
-                        </h3>
-                        <span className='text-sm italic'>{blog.excerpt}</span>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleUnsaveBlog(blog.id)}
-                      className="text-xs font-medium text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-md transition-colors shrink-0"
-                    >
-                      Unsave
-                    </button>
-                  </div>
-                ))
-              ) : (
-                <div className="text-center py-12 bg-white rounded-lg border border-gray-200 text-gray-400">
-                  <p className="text-sm">You haven\'t saved any blog posts yet.</p>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-              {(followedAuthors ?? []).length > 0 ? (
-                followedAuthors?.map((author) => (
-                  <div key={author.id} className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm flex flex-col items-center text-center transition-all hover:border-gray-300">
-                    <img 
-                      src={author.avatarUrl || undefined} 
-                      crossOrigin="use-credentials"
-                      alt={author.name} 
-                      className="w-16 h-16 rounded-full object-cover border border-gray-100 mb-3 shadow-xs"
-                    />
-                    <h3 className="text-sm font-bold text-gray-900">{author.name}</h3>
-                    <p className="text-xs text-gray-400 mb-4">{author.handle}</p>
-                    <button
-                      type="button"
-                      onClick={() => handleUnfollowAuthor(author.id)}
-                      className="w-full text-xs font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 px-3 py-2 rounded-md transition-colors"
-                    >
-                      Unfollow
-                    </button>
-                  </div>
-                ))
-              ) : (
-                <div className="col-span-full text-center py-12 bg-white rounded-lg border border-gray-200 text-gray-400">
-                  <p className="text-sm">You aren\'t following any authors yet.</p>
-                </div>
-              )}
-            </div>
-          )}
+          {ACTIVE_TAB_RESPONSE[activeTab]?.()}
         </div>
 
       </div>

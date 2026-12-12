@@ -44,7 +44,7 @@ setUnreadNotifications:(unreadNotifications: number) => void
             data: null,
             error: true,
             status: 0,
-            isSessionActive: null
+            isSessionActive: false
         };
     }
 }

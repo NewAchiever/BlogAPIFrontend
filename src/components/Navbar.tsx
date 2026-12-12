@@ -67,7 +67,7 @@ function Navbar() {
                         </div>
                         <div className="relative inline-block">
                           <div className="flex justify-center items-center absolute top-0 min-h-[15px] min-w-[15px] right-0 translate-x-1/2 -translate-y-1/2 border-[0.1px] border-white bg-red-900 font-bold-100 rounded-full">
-                            <div className="text-[12px] leading-none px-1">{unreadNotifications === 0 ? '' : unreadNotifications}</div>  
+                            {unreadNotifications !== 0 ? (<div className="text-[12px] leading-none px-1">{unreadNotifications}</div>  ) : (<></>) } 
                           </div>
                           <Bell ref={triggerRef} onClick={toggleNotificationContainer}/>
                           {showNotificationContainer && <NotificationContainer ref={containerRef}/>}
