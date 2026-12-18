@@ -77,17 +77,19 @@ setLoading(false);
 
 
 if(success){
-    <div style={styles.container}>
-      <div style={styles.card}>
-        <div style={styles.successIcon}>✓</div>
-        <h2 style={styles.title}>Account Created!</h2>
-        <p style={styles.subtitle}>Welcome aboard! Your registration was successful...</p>
-        <Link to='/login'><button style={styles.primaryButton}>
-          Login
-        </button></Link>
-        
+    return(
+      <div style={styles.container}>
+        <div style={styles.card}>
+          <div style={styles.successIcon}>✓</div>
+          <h2 style={styles.title}>Account Created!</h2>
+          <p style={styles.subtitle}>Welcome aboard! Your registration was successful...</p>
+          <Link to='/login'><button style={styles.primaryButton}>
+            Login
+          </button></Link>
+          
+        </div>
       </div>
-    </div>
+    )
 }
 
 return(

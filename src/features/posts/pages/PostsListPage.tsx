@@ -14,6 +14,8 @@ export default function PostsListPage() {
 
   const navigate = useNavigate();
   const location = useLocation();
+  console.log("First", location.state);
+  const isFirstLogin = location.state?.isFirstLogin;
   const { callAPI, user, setUser, setIsLoggedIn } = useAuth(); 
   usePageTitle('Home');
   useEffect(() => {
@@ -46,16 +48,7 @@ export default function PostsListPage() {
     fetchPosts();
   }, []);
 
-  useEffect(() => {
-        if (location.state?.showWelcome) {
-            setShowWelcome(true);
 
-            navigate(location.pathname, {
-                replace: true,
-                state: null
-            });
-        }
-    }, [location, navigate]);
   // 3. Optimistic Like handler with API synchronization
   const handleLike = async (id: number) => {
     const targetPost = posts.find((p) => p.id === id);
@@ -94,13 +87,24 @@ export default function PostsListPage() {
       </div>
     );
   }
-
+  
   return (
     <div className="min-h-screen bg-slate-50 py-10 px-4 sm:px-6 lg:px-8">
-      { showWelcome && ( 
-        <span>Welcome, <span className='capitalize'>{user?.username}</span>!<br/> We're glad to have you back.</span>
+      {
         
-      )}
+        isFirstLogin ? (
+          <div className='alert alert-success'>
+            <span>Welcome, <span className='capitalize'>{user?.username}</span>!<br/> This is your first login.</span>
+          </div>  
+        ):(
+          showWelcome ? (
+              <div className='alert alert-success'>
+                <span>Welcome, <span className='capitalize'>{user?.username}</span>!<br/> We're glad to have you back.</span>
+              </div>
+          ):(<></>)
+        )
+      }
+      
       <div className="max-w-4xl mx-auto">
         <h1 className="text-3xl font-bold text-slate-900 mb-8">Latest Posts</h1>
 

@@ -1,5 +1,6 @@
 import { useState, useRef, useMemo, useEffect, type SubmitEvent } from 'react';
 import ReactQuill, { Quill } from 'react-quill-new';
+import type { Delta } from "quill/core";
 import 'react-quill-new/dist/quill.snow.css';
 import { useAuth } from '@/app/context/AuthContext';
 // Type for Quill Delta (extracted from ReactQuill's value prop type)
@@ -12,14 +13,16 @@ interface PostEditorProps {
   submitUrl?: string;
   /** Optional callback after successful save */
   onSuccess?: (responseData: unknown) => void;
-    onChange: (data: EditorOutput) => void;
-    isDirtyRef?: React.RefObject<boolean> 
+  onChange: (data: EditorOutput) => void;
+  isDirtyRef?: React.RefObject<boolean> 
 }
+
+
 
 export interface EditorOutput {
   html: string;
-  delta: unknown;
-  pendingFiles: Array<{ blobUrl: string; file: File }>;
+  delta: Delta;
+  pendingFiles: Map<string,File>;
 }
 
 
@@ -65,10 +68,10 @@ export default function FullPostEditor({
         const currentDelta = quill.getContents();
 
         // Only include files whose blobUrl is still present in the HTML
-        const activeFiles: Array<{ blobUrl: string; file: File }> = [];
+        const activeFiles = new Map<string,File>();
         pendingFilesRef.current.forEach((file, blobUrl) => {
         if (currentHtml.includes(blobUrl)) {
-            activeFiles.push({ blobUrl, file });
+            activeFiles.set(blobUrl, file);
         }
         });
         if(isDirtyRef){
@@ -108,6 +111,7 @@ export default function FullPostEditor({
 
         input.onchange = () => {
         const file = input.files?.[0];
+        console.log(input.files);
         if (file) insertTempImage(file);
         };
     };

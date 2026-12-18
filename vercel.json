@@ -29,6 +29,10 @@
       "destination": "https://privateblogapibackend-production.up.railway.app/cover_image/:path*"
     },
     {
+      "source": "/inline_image/:path*",
+      "destination": "https://privateblogapibackend-production.up.railway.app/inline_image/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

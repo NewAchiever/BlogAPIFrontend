@@ -1,7 +1,7 @@
 
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom';
 import { PostsListPage, CreatePostPage, PostDetailPage, SavedDraftsListPage } from '@/features/posts';
-import { LoginPage, SignupPage, ChangePasswordPage, Logout } from '@/features/auth';
+import { LoginPage, SignupPage, ChangePasswordPage, Logout, VerifyEmail } from '@/features/auth';
 import { UserProfilePage, AuthorProfilePage } from '@/features/users';
 import AppLayout from '@/app/AppLayout';
 import EditDraftPage from '@/features/posts/pages/EditDraftPage';
@@ -22,6 +22,7 @@ export interface RoutesConfig {
   DRAFTS: string;
   DRAFT_DETAIL: (id?: string | number) => string;
   BLOG_DETAIL: (id?: string | number) => string;
+  VERIFY_EMAIL: (token?: string | number) => string;
   ABOUT: string;
   NOT_FOUND: string;
 }
@@ -39,6 +40,7 @@ export const PATHS: RoutesConfig = {
   DRAFTS: '/drafts',
   DRAFT_DETAIL: (id: string | number = ':postId'): string => `/draft/${id}`,
   BLOG_DETAIL: (id: string | number = ':postId'): string => `/post/${id}`,
+  VERIFY_EMAIL: (token: string | number = ':token') : string => `/verifyemail/${token}`,
   ABOUT: '/about',
   NOT_FOUND: '*',
 };
@@ -50,6 +52,7 @@ const routes: RouteObject[] = [
     children: [
         { path: PATHS.LOGIN, element: <LoginPage /> },
         { path: PATHS.SIGNUP, element: <SignupPage /> },
+        { path: PATHS.VERIFY_EMAIL(), element: <VerifyEmail/> },
         {
           element: <ProtectedRoute/>,
           children: [

@@ -1,5 +1,5 @@
 import React, { useState, type ChangeEvent } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import type { LoginFormData, LoginResponse } from '../types';
 import { PATHS } from '@/routes/routes.config';
 import { useAuth } from '@/app/context/AuthContext';
@@ -7,6 +7,9 @@ import usePageTitle from '@/shared/hooks/usePageTitle';
 export default function Login() {
   const { setUser, setIsLoggedIn, setIsAuthLoading, callAPI } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const message = location.state?.message;
+  const type = location.state?.type;
   const [searchParams] = useSearchParams();
   setIsAuthLoading(false);
   usePageTitle('Login');
@@ -60,7 +63,7 @@ export default function Login() {
       
       // Redirect or update application auth state here
       navigate(PATHS.BLOG, { 
-        state: { showWelcome: true },
+        state: { showWelcome: true, isFirstLogin: response.data.isFirstLogin },
         replace: true }
       );
     } catch (err) {
@@ -75,7 +78,12 @@ export default function Login() {
   };
 
   return (
+    
     <div style={styles.container}>
+      {message && 
+      <div className={`max-w-[400px] w-full my-5 alert ${type === 'error' ? 'alert-danger' : 'alert-success'}`}>
+          {message}
+      </div>}
       <div style={styles.card}>
         <h2 style={styles.title}>Sign In</h2>
         
@@ -132,10 +140,12 @@ export default function Login() {
 
 // Inline styling template for ease of use
 const styles: Record<string, React.CSSProperties> = {
+  
   container: {
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
+    flexDirection: 'column',
     flexGrow: '1',
     backgroundColor: '#f3f4f6',
     fontFamily: 'system-ui, sans-serif'

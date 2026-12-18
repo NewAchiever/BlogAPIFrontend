@@ -7,6 +7,7 @@ import {type Comment } from '@/features/comments/types';
 import { useAuth } from '@/app/context/AuthContext';
 import { Navbar } from '../components/Navbar';
 import usePageTitle from '@/shared/hooks/usePageTitle';
+import BlogContent from '../components/BlogContent';
 export interface BlogPostDetailData {
   id: number;
   title: string;
@@ -299,11 +300,8 @@ export default function PostDetailPage() {
         
 
         {/* Main Body */}
-        <div className="prose prose-slate max-w-none text-slate-700 leading-relaxed space-y-4 mb-8">
-          {post.content.split('\n\n').map((paragraph, idx) => (
-            <p key={idx}>{paragraph}</p>
-          ))}
-        </div>
+        <BlogContent content={post.content}/>
+        
 
         {/* Embedded Comment Section */}
         <CommentSection

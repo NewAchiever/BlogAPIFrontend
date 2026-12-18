@@ -5,6 +5,7 @@ import { useNavigate, useBlocker } from 'react-router-dom';
 import usePageTitle from '@/shared/hooks/usePageTitle';
 import FullPostEditor from '../components/RichTextEditor';
 import { type EditorOutput } from '../components/RichTextEditor';
+import Delta from "quill-delta";
 // ==========================================
 // TYPES & INTERFACES
 // ==========================================
@@ -45,8 +46,8 @@ export default function CreatePostPage(){
   const [postId, setPostId] = useState<string | number | null>(null);
   const [editorData, setEditorData] = useState<EditorOutput>({
     html: '',
-    delta: { ops: [] },
-    pendingFiles: [],
+    delta: new Delta(),
+    pendingFiles: new Map<string, File>(),
   });
   usePageTitle('Create Post');
   useEffect(() => {
@@ -90,7 +91,7 @@ export default function CreatePostPage(){
       formData.append('html', editorData.html);
       formData.append('delta', JSON.stringify(editorData.delta));
 
-      editorData.pendingFiles.forEach(({ blobUrl, file }, index) => {
+      editorData.pendingFiles.forEach(( blobUrl, file , index) => {
         formData.append(`images[${index}]`, file);
         formData.append(`blob_urls[${index}]`, blobUrl);
       });
@@ -121,7 +122,7 @@ export default function CreatePostPage(){
 
     const timer = setTimeout(() => {
       savePost('draft');
-    }, 3000); // 20 seconds
+    }, 1000000000); // 20 seconds
 
     // Clear timer if user types or edits again before 20s finishes
     return () => clearTimeout(timer);
@@ -170,7 +171,7 @@ export default function CreatePostPage(){
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
-    console.log("formData", formData);
+   
     const blogData = new FormData(e.currentTarget);
 
     Object.entries(formData).forEach(([key, value]) => {
@@ -183,18 +184,40 @@ export default function CreatePostPage(){
             blogData.append(key, String(value));
         }
     });
-    
-    blogData.append('html', editorData.html);
-    blogData.append('delta', JSON.stringify(editorData.delta));
+    const delta = structuredClone(editorData.delta);
+    const pendingFiles= new Map<string, File>();
 
-    // Append active images from the editor
-    editorData.pendingFiles.forEach(({ blobUrl, file }, index) => {
-      blogData.append(`images[${index}]`, file);
-      blogData.append(`blob_urls[${index}]`, blobUrl);
-    });
+    // adding mapping for imagename in JSON and image name in formData
+    for( const op of delta?.ops ?? [] ){
+      if (typeof op.insert === "object" &&
+        op.insert !== null &&
+        "image" in op.insert &&
+        typeof op.insert.image === "string" &&
+        op.insert.image.startsWith("blob:")) {
+
+        const blobUrl = op.insert.image;
+        const file = editorData.pendingFiles.get(blobUrl);
+
+        if (!file) {
+            throw new Error("Image file not found");
+        }
+        const extension = file.name.split(".").pop();
+        const imageId = crypto.randomUUID();
+        const newFileName = `${imageId}.${extension}`;
+
+        // Replace temporary URL with an identifier
+        op.insert.image = newFileName;
+        //pendingFiles.set(newFileName, file);
+        // Attach actual image file
+        blogData.append(imageId, file, newFileName);
+    }
+    }
+
+    blogData.append('delta', JSON.stringify(delta));
+   
     
     try{
-      const response = await callAPI('/post/createpost_2',{
+      const response = await callAPI('/post/createpostnew',{
         method: 'POST',
         credentials: 'include',
         body: blogData
