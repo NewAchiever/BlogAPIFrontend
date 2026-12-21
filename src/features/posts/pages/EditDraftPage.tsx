@@ -22,7 +22,7 @@ interface PostFormState {
 // ==========================================
 export default function EditDraftPage(){
   const { postId } = useParams<{ postId: string }>();
-  const { callAPI, setIsLoggedIn, setUser } = useAuth();
+  const { callAPI } = useAuth();
   const  navigate = useNavigate();
   const blocker = useBlocker(({currentLocation, nextLocation}) => 
       currentLocation.pathname !== nextLocation.pathname
@@ -69,12 +69,8 @@ export default function EditDraftPage(){
       try{
           const response = await callAPI(`/post/getdraft/${postId}`, {
               method: 'POST',
-              credentials: 'include',
           });
-          if(!response.isSessionActive){
-            setUser(null);
-            navigate('/login');
-          }
+
           if(!response.success){
             throw new Error('Something went wrong.');
           }
@@ -127,7 +123,7 @@ export default function EditDraftPage(){
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
-    console.log("formData", formData);
+    
     const blogData = new FormData(e.currentTarget);
 
     Object.entries(formData).forEach(([key, value]) => {
@@ -144,14 +140,10 @@ export default function EditDraftPage(){
     try{
       const response = await callAPI(`/post/updatedraft/${postId}`,{
         method: 'POST',
-        credentials: 'include',
         body: blogData
       });
 
-      if(!response.isSessionActive){
-        setUser(null);
-        navigate('/login');
-      }
+
 
       if(!response.success){
         throw new Error("Something went wrong.");
@@ -159,7 +151,7 @@ export default function EditDraftPage(){
       
       
       setTimeout(() => {
-        console.log('Successfully Compiled Blog Post Data Object Payload:', formData);
+        
         //alert(formData.isPublished ? '🎉 Post published successfully!' : '💾 Draft saved successfully!');
         setIsSubmitting(false);
       }, 1000);

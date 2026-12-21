@@ -29,7 +29,7 @@ export default function PostDetailPage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [isFollowed, setIsFollowed] = useState<boolean | undefined>(false);
   const [error, setError] = useState<string | null>(null);
-  const { callAPI, setIsLoggedIn, setUser } = useAuth();
+  const { callAPI } = useAuth();
   const navigate = useNavigate();
   
   // 1. Fetch post details and comments from API
@@ -40,14 +40,11 @@ export default function PostDetailPage() {
         setError(null);
         const response = await callAPI(`/post/getpost/${postId}`,
             {
-                credentials: 'include',
+                
             }
         );
         
-      if(!response.isSessionActive){
-        setUser(null);
-        navigate('/login');
-      }
+
       
         if (!response.success) {
           throw new Error(`Failed to load post.`);
@@ -74,17 +71,13 @@ export default function PostDetailPage() {
       const response = await callAPI('/post/updatesavedpost', {
         method: "POST",
         headers: {'Content-Type' : 'application/json'},
-        credentials: 'include',
         body: JSON.stringify({
           postId: postId,
           isSaved: !post.isSaved
         })
       });
       
-      if(!response.isSessionActive){
-        setUser(null);
-        navigate('/login');
-      }
+
       
       if(response.success){
         setPost({...post, isSaved: !post.isSaved}); 
@@ -115,13 +108,10 @@ export default function PostDetailPage() {
           isLiked: nextIsLiked,
           postId: post.id
         }),
-        credentials: 'include'
+        
       });
       
-      if(!response.isSessionActive){
-        setUser(null);
-        navigate('/login');
-      }
+
       
       if (!response.success) {
         throw new Error('Failed to update like status');
@@ -147,16 +137,12 @@ export default function PostDetailPage() {
       const response = await callAPI('/user/updateauthorfollowing',{
         method: "POST",
         headers: {'Content-Type' : 'application/json'},
-        credentials: 'include',
         body: JSON.stringify({
           postId: postId,
         })
       });
 
-      if(!response.isSessionActive){
-        setUser(null);
-        navigate('/login');
-      }
+
       
       if (!response.success) {
         throw new Error('Failed to update like status');

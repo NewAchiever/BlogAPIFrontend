@@ -39,7 +39,7 @@ interface UserProfilePermission{
 // COMPONENT
 // ==========================================
 export default function UserProfilePage() {
-  const { callAPI, setIsLoggedIn, setUser, user } = useAuth();
+  const { callAPI, user } = useAuth();
   const [profile, setProfile] = useState<UserProfileState>({
     username: "",
     email: "",
@@ -188,20 +188,20 @@ export default function UserProfilePage() {
               headers: {
                 'Content-Type': 'application/json',
               },
-              credentials: 'include',
+              
               body: JSON.stringify({
                 userId: user?.id
               })
           });
   
-          if (! response.isSessionActive) {
-              setUser(null);
+          if (! response.success) {
+              
               navigate(PATHS.LOGIN, {replace: true});
               return;
           }
   
           if (!response.success) {
-            throw new Error(`Failed to fetch posts: ${response.statusText}`);
+            throw new Error(`Failed to fetch posts: ${response.status}`);
           }
           const data = response.data;
           setPermissions(data.permissions);
@@ -254,15 +254,11 @@ export default function UserProfilePage() {
     try{
       const response = await callAPI('/user/updateuserprofile', {
           method: 'POST',
-          credentials: 'include', 
           body: formData,
         });
       
         
-      if(!response.isSessionActive){
-        setUser(null);
-        navigate('/login');
-      }
+
       
       
       if (! response.success) {
@@ -296,14 +292,13 @@ export default function UserProfilePage() {
     try{
       const response = await callAPI('/post/updatesavedpost', {
         method: 'POST',
-        credentials: 'include',
         headers: { 'Content-Type': 'application/json'},
         body: JSON.stringify({
             postId: id,
             isSaved: false
         })
       });
-      console.log("RRRR: ", response);
+      
       
       if(response.success){
         setSavedBlogs((prev) => prev.filter((blog) => blog.id !== id));
@@ -311,11 +306,7 @@ export default function UserProfilePage() {
         throw new Error('Failed to update save post.');
       }
       
-      if(!response.isSessionActive){
-        setUser(null);
-        navigate('/login');
-      }
-      
+
       
       
 

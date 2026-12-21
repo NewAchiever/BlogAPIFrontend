@@ -28,7 +28,7 @@ interface UserProfileState {
 // COMPONENT
 // ==========================================
 export default function AuthorProfilePage() {
-  const { callAPI, setIsLoggedIn, setUser } = useAuth();
+  const { callAPI } = useAuth();
   const [profile, setProfile] = useState<UserProfileState>({
     username: "",
     email: "",
@@ -57,17 +57,15 @@ export default function AuthorProfilePage() {
           
           const response = await callAPI('/user/getuserprofile',{
               method: 'GET',
-              credentials: 'include',
           });
   
-          if (! response.isSessionActive) {
-              setUser(null);
+          if (! response.status) {
               navigate(PATHS.LOGIN, {replace: true});
               
           }
   
           if (!response.success) {
-            throw new Error(`Failed to fetch posts: ${response.statusText}`);
+            throw new Error(`Failed to fetch posts: ${response.status}`);
           }
           const data = response.data;
           setProfile(data.user);
@@ -118,15 +116,10 @@ export default function AuthorProfilePage() {
     try{
       const response = await callAPI('/user/updateuserprofile', {
           method: 'POST',
-          credentials: 'include', 
           body: formData,
         });
       
         
-      if(!response.isSessionActive){
-        setUser(null);
-        navigate('/login');
-      }
       
       
       if (! response.success) {
@@ -160,28 +153,20 @@ export default function AuthorProfilePage() {
     try{
       const response = await callAPI('/post/updatesavedpost', {
         method: 'POST',
-        credentials: 'include',
         headers: { 'Content-Type': 'application/json'},
         body: JSON.stringify({
             postId: id,
             isSaved: false
         })
       });
-      console.log("RRRR: ", response);
+      
       
       if(response.success){
         setSavedBlogs((prev) => prev.filter((blog) => blog.id !== id));
       }else{
         throw new Error('Failed to update save post.');
       }
-      
-      if(!response.isSessionActive){
-        setUser(null);
-        navigate('/login');
-      }
-      
-      
-      
+
 
     }catch(err){
       console.log(err);

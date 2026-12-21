@@ -6,6 +6,7 @@ import { UserProfilePage, AuthorProfilePage } from '@/features/users';
 import AppLayout from '@/app/AppLayout';
 import EditDraftPage from '@/features/posts/pages/EditDraftPage';
 import ProtectedRoute from './ProtectedRoutes';
+import GuestOnlyRoutes from './GuestOnlyRoutes';
 import PageNotFound from '@/shared/pages/PageNotFound';
 
 // 1. Centralized Paths
@@ -50,9 +51,14 @@ const routes: RouteObject[] = [
   {
     element: <AppLayout/>,
     children: [
-        { path: PATHS.LOGIN, element: <LoginPage /> },
-        { path: PATHS.SIGNUP, element: <SignupPage /> },
-        { path: PATHS.VERIFY_EMAIL(), element: <VerifyEmail/> },
+        {
+          element: <GuestOnlyRoutes/>,
+          children: [
+            { path: PATHS.LOGIN, element: <LoginPage /> },  
+            { path: PATHS.SIGNUP, element: <SignupPage /> },
+            { path: PATHS.VERIFY_EMAIL(), element: <VerifyEmail/> },
+          ]
+        },        
         {
           element: <ProtectedRoute/>,
           children: [

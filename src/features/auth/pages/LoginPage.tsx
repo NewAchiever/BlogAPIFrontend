@@ -4,14 +4,17 @@ import type { LoginFormData, LoginResponse } from '../types';
 import { PATHS } from '@/routes/routes.config';
 import { useAuth } from '@/app/context/AuthContext';
 import usePageTitle from '@/shared/hooks/usePageTitle';
+import { saveAuthToken } from '@/utils/authToken';
+import { MindLeafBadge } from '@/assets/logos/MindLeafBadge';
+import { MindLeafLogo } from '@/assets/logos/MindLeafLogo';
 export default function Login() {
-  const { setUser, setIsLoggedIn, setIsAuthLoading, callAPI } = useAuth();
+  const { setUser, isLoggedIn, callAPI } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const message = location.state?.message;
   const type = location.state?.type;
   const [searchParams] = useSearchParams();
-  setIsAuthLoading(false);
+
   usePageTitle('Login');
   // 1. Manage form field state with explicit types
   const [formData, setFormData] = useState<LoginFormData>({
@@ -43,14 +46,11 @@ export default function Login() {
       const response = await callAPI('/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        credentials: 'include', 
+       
         body: JSON.stringify(formData),
       });
       
-      if(! response.isSessionActive){
-        setUser(null);
-        navigate('/login');
-      }
+      
 
       if (!response.success) {
         throw new Error('Authentication failed');
@@ -58,8 +58,13 @@ export default function Login() {
 
       const user: LoginResponse = response.data;
       setUser(user);
-      localStorage.setItem('user_session', JSON.stringify(user));
-      setIsLoggedIn(true);
+      if (response.data?.token) {
+          saveAuthToken(
+              response.data.token,
+              response.data.expiresIn
+          );
+      }
+
       
       // Redirect or update application auth state here
       navigate(PATHS.BLOG, { 
@@ -85,6 +90,8 @@ export default function Login() {
           {message}
       </div>}
       <div style={styles.card}>
+        <div className='flex flex-col items-center p-5 '><MindLeafLogo showTagline={false}/></div>
+        <div className='p-8 pt-0'>
         <h2 style={styles.title}>Sign In</h2>
         
         {error && <div style={styles.errorAlert}>{error}</div>}
@@ -133,6 +140,7 @@ export default function Login() {
         <p style={styles.footerText}>
           Don't have an account? <a href="/signup" style={styles.link}>Sign Up</a>
         </p>
+        </div>
       </div>
     </div>
   );
@@ -153,7 +161,6 @@ const styles: Record<string, React.CSSProperties> = {
   card: {
     width: '100%',
     maxWidth: '400px',
-    padding: '2rem',
     borderRadius: '8px',
     backgroundColor: '#ffffff',
     boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',

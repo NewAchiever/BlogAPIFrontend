@@ -8,7 +8,7 @@ import { useAuth } from '@/app/context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
 export default function CommentSection({ postId, commentsFromDB, onAddComment }: CommentSectionProps) {
-  const { callAPI, setIsLoggedIn, setUser } = useAuth();
+  const { callAPI } = useAuth();
   const [authorInput, setAuthorInput] = useState('');
   const [textInput, setTextInput] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -43,10 +43,6 @@ export default function CommentSection({ postId, commentsFromDB, onAddComment }:
         body: JSON.stringify(commentPayload),
       });
 
-      if(!response.isSessionActive){
-        setUser(null);
-        navigate('/login');
-      }
       
       if (!response.success) {
         throw new Error('Failed to post comment');
@@ -141,7 +137,7 @@ const updateComment = (
           isLiked: nextIsLiked,
           commentId: comment.id
         }),
-        credentials: 'include'
+        
       });
       
       setComments(prev =>
@@ -151,11 +147,7 @@ const updateComment = (
         })
       );
       
-      if(!response.isSessionActive){
-        setUser(null);
-        navigate('/login');
-      }
-      
+
       if (!response.success) {
         throw new Error('Failed to update like status');
       }
@@ -196,13 +188,9 @@ const updateComment = (
           commentId: comment.id,
           comment: replyValue
         }),
-        credentials: 'include'
+        
       });
-      
-      if(!response.isSessionActive){
-        setUser(null);
-        navigate('/login');
-      }
+
       
       if(!response.success){
         throw Error("Something went wrong.");
@@ -249,14 +237,11 @@ const updateComment = (
         body: JSON.stringify({ 
           commentId: comment.id
         }),
-        credentials: 'include'
+        
       });
       
       
-      if(!response.isSessionActive){
-        setUser(null);
-        navigate('/login');
-      }
+
       
       if(! response.success){
         throw Error("Failed to fetch comments.");

@@ -92,7 +92,7 @@ export default function FullPostEditor({
 
         const tempBlobUrl = URL.createObjectURL(file);
         pendingFilesRef.current.set(tempBlobUrl, file);
-        console.log("tempbolbURL", tempBlobUrl);
+
         const quill = quillRef.current.getEditor();
         const range = quill.getSelection(true);
         const index = range ? range.index : quill.getLength();
@@ -111,7 +111,7 @@ export default function FullPostEditor({
 
         input.onchange = () => {
         const file = input.files?.[0];
-        console.log(input.files);
+        
         if (file) insertTempImage(file);
         };
     };
@@ -211,11 +211,10 @@ export default function FullPostEditor({
 
       const response = await callAPI(submitUrl, {
         method: 'POST',
-        credentials: 'include',
         body: formData,
       });
 
-      const data = await response.json();
+      const data = await response.data;
       onSuccess?.(data);
     } catch (error) {
       console.error('Failed to save post:', error);

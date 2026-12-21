@@ -12,7 +12,7 @@ export default function SavedDraftsListPage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
-  const { callAPI, setUser, setIsLoggedIn } = useAuth(); 
+  const { callAPI } = useAuth(); 
   usePageTitle('Drafts');
   useEffect(() => {
     const fetchPosts = async () => {
@@ -21,14 +21,11 @@ export default function SavedDraftsListPage() {
 
         const response = await callAPI('/post/getallsaveddrafts',{
             method: 'GET',
-            credentials: 'include',
+            
         });
 
         
-      if(!response.isSessionActive){
-        setUser(null);
-        navigate('/login');
-      }
+
       
 
         const data: Post[] = response.data;

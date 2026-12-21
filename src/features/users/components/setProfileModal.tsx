@@ -52,7 +52,7 @@ export default function OnboardingModal({ isOpen, onClose, onComplete }: Profile
 
       const res = await fetch('http://localhost/blog_api/complete_onboarding.php', {
         method: 'POST',
-        credentials: 'include', // Sends session cookie so PHP knows which user is logged in
+        // Sends session cookie so PHP knows which user is logged in
         body: formData,
       });
 

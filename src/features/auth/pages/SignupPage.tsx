@@ -4,6 +4,7 @@ import type { ApiError } from '@/shared/types';
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from '@/app/context/AuthContext';
 import usePageTitle from '@/shared/hooks/usePageTitle';
+import { MindLeafBadge } from '@/assets/logos/MindLeafBadge';
 
 export default function Signup(){
 
@@ -13,7 +14,7 @@ email: '',
 password: '',
 confirmPassword: '',
 });
-const { setUser, setIsLoggedIn, setIsAuthLoading, isLoggedIn, callAPI  } = useAuth();
+const { setIsAuthLoading, isLoggedIn, callAPI  } = useAuth();
 const [error, setError] = useState<string | null>(null);
 const [loading, setLoading] = useState(false);
 const [success, setSuccess] = useState(false);
@@ -96,7 +97,7 @@ return(
     <div style={styles.container}>
   <div style={styles.card}>
     <div style={styles.header}>
-      <h2 style={styles.title}>Create your account</h2>
+      <div className='flex flex-row items-center justify-between'><MindLeafBadge/><h2 style={styles.title}>Create your account</h2></div>
       <p style={styles.subtitle}>Join us today! It only takes a minute.</p>
     </div>
     

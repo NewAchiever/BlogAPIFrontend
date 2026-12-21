@@ -12,11 +12,11 @@ export default function PostsListPage() {
   const [error, setError] = useState<string | null>(null);
   const [showWelcome, setShowWelcome] = useState<boolean>(false);
 
-  const navigate = useNavigate();
+
   const location = useLocation();
-  console.log("First", location.state);
+
   const isFirstLogin = location.state?.isFirstLogin;
-  const { callAPI, user, setUser, setIsLoggedIn } = useAuth(); 
+  const { callAPI } = useAuth(); 
   usePageTitle('Home');
   useEffect(() => {
     const fetchPosts = async () => {
@@ -25,12 +25,7 @@ export default function PostsListPage() {
 
         const response = await callAPI('/post/getallpost',{
             method: 'GET',
-            credentials: 'include',
         });
-
-        if(!response.isSessionActive){
-          setUser(null);
-        }
 
         if(!response.success){
           throw new Error('Failed to fetch posts.');
@@ -94,12 +89,12 @@ export default function PostsListPage() {
         
         isFirstLogin ? (
           <div className='alert alert-success'>
-            <span>Welcome, <span className='capitalize'>{user?.username}</span>!<br/> This is your first login.</span>
+            <span>Welcome, <span className='capitalize'>Username</span>!<br/> This is your first login.</span>
           </div>  
         ):(
           showWelcome ? (
               <div className='alert alert-success'>
-                <span>Welcome, <span className='capitalize'>{user?.username}</span>!<br/> We're glad to have you back.</span>
+                <span>Welcome, <span className='capitalize'>Username</span>!<br/> We're glad to have you back.</span>
               </div>
           ):(<></>)
         )
@@ -110,7 +105,70 @@ export default function PostsListPage() {
 
         <div className="space-y-4">
           {posts.map((post) => (
-            <Link to={PATHS.BLOG_DETAIL(post.id)}>
+            <Link to={PATHS.BLOG_DETAIL(post.id)} className='block group'>
+
+            <article
+              key={post.id}
+              className="flex flex-col sm:flex-row my-3 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md transition-shadow duration-200"
+            >
+              {/* Cover Image */}
+              <div className="sm:w-64 h-44 sm:h-auto shrink-0 bg-slate-100 overflow-hidden">
+                <img
+                  src={post.cover_image || undefined}
+                  crossOrigin="use-credentials"
+                  alt={post.title || 'coverPic'}
+                  className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+              </div>
+
+              {/* Content Side (Tighter top/bottom padding: py-4 px-5) */}
+              <div className="flex flex-col justify-between py-4 px-5 flex-1">
+                <div>
+                  <h2 className="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-1">
+                    {post.title}
+                  </h2>
+
+                  <p className="mt-1.5 text-sm text-slate-600 line-clamp-2 leading-snug">
+                    {post.excerpt}
+                  </p>
+                </div>
+
+                {/* Footer: Likes, Comments & Author */}
+                <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-sm text-slate-500">
+                  {/* Left: Engagement Stats */}
+                  <div className="flex items-center gap-5">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleLike(post.id);
+                      }}
+                      className={`flex items-center space-x-1.5 transition-colors ${
+                        post.isLiked ? 'text-rose-600' : 'text-slate-500 hover:text-rose-600'
+                      }`}
+                      aria-label="Like post"
+                    >
+                      <Heart className={`w-4 h-4 ${post.isLiked ? 'fill-current' : ''}`} />
+                      <span className="font-medium">{post.likes}</span>
+                    </button>
+
+                    <div className="flex items-center space-x-1.5 text-slate-500">
+                      <MessageSquare className="w-4 h-4" />
+                      <span className="font-medium">{post.comments}</span>
+                    </div>
+                  </div>
+
+                  {/* Right: Author */}
+                  <div className="flex items-center space-x-1.5 text-slate-600">
+                    <User className="w-4 h-4 text-slate-400" />
+                    <span className="font-medium">{post.author}</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+
+            {/*
             <article
               key={post.id}
               className="flex flex-row gap-7 my-3 bg-white rounded-xl shadow-sm border border-slate-200 p-6 hover:shadow-md transition-shadow duration-200"
@@ -159,7 +217,7 @@ export default function PostsListPage() {
                   </div>
               </div>
               
-            </article>
+            </article>*/}
             </Link>
           ))}
         </div>

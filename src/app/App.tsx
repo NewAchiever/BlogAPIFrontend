@@ -5,10 +5,5 @@ import { AuthProvider } from './context/AuthContext.tsx';
 
 
 export default function App() {
-    return (
-    <AuthProvider>
-      
-      <RouterProvider router={router} />
-    </AuthProvider>
-    );
+    return <RouterProvider router={router} />;
   }
