@@ -10,5 +10,7 @@ export interface Post{
   comments: string;
   likes: number;
   isLiked?: boolean;
-
+  last_updated_at: string;
+  category: string;
+  avatar: string;
 }

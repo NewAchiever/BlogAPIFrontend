@@ -8,7 +8,7 @@ import NotificationContainer from "./NotificationContainer";
 import { MindLeafLogo } from "@/assets/logos/MindLeafLogo";
 
 function Navbar() {
-  const { unreadNotifications, isLoggedIn, isAuthLoading, setUser, callAPI } = useAuth();
+  const { unreadNotifications, isLoggedIn, isAuthLoading, user } = useAuth();
   const navigate = useNavigate();
   const [showNotificationContainer, setShowNotificationContainer] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -44,10 +44,7 @@ function Navbar() {
                         </div>
 
                         <div>
-                            <Link to="/drafts">Drafts</Link>
-                        </div>
-                        <div>
-                            <Link to="/profile">Profile</Link>
+                            <Link to={`/profile/${user?.id}`}>Profile</Link>
                         </div>
                         <div className="relative inline-block">
                           

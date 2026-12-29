@@ -82,7 +82,7 @@ export default function NotificationContainer({ref} : NotificationContainerProps
         </div>
     }
     return(
-        <div ref={ref} className="flex flex-col absolute right-0 top-full mt-5 p-2 bg-white text-gray-900 w-[350px] min-h-[80px] max-h-[500px] rounded text-left shadow-xl">
+        <div ref={ref} className="flex flex-col absolute z-[99] right-0 top-full mt-5 p-2 bg-white text-gray-900 w-[350px] min-h-[80px] max-h-[500px] rounded text-left shadow-xl">
                 <div className='flex flex-row justify-between items-center'>
                     <span className='px-2'>Notifications</span>
                     <span className='italic text-gray-700 text-xs text-gray-70' onClick={clearNotification}>Clear</span>

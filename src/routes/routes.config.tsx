@@ -17,7 +17,7 @@ export interface RoutesConfig {
   HOME: string;
   CREATE_POST: string;
   CHANGE_PASSWORD: string;
-  USER_PROFILE_PAGE: string;
+  USER_PROFILE_PAGE: (id?: number | string | null) => string;
   AUTHOR_PROFILE_PAGE: string;
   BLOG: string;
   DRAFTS: string;
@@ -35,7 +35,7 @@ export const PATHS: RoutesConfig = {
   HOME: '/',
   CREATE_POST: '/create_post',
   CHANGE_PASSWORD: '/change_password',
-  USER_PROFILE_PAGE: '/profile',
+  USER_PROFILE_PAGE: (idForRequestedProfile: number | string | null = ':idForRequestedProfile'):  string => `/profile/${idForRequestedProfile}`,
   AUTHOR_PROFILE_PAGE: '/author',
   BLOG: '/posts',
   DRAFTS: '/drafts',
@@ -65,7 +65,7 @@ const routes: RouteObject[] = [
             { path: PATHS.LOGOUT, element: <Logout /> },
             { path: PATHS.CREATE_POST, element: <CreatePostPage/>},
             { path: PATHS.CHANGE_PASSWORD, element: <ChangePasswordPage/> },
-            { path: PATHS.USER_PROFILE_PAGE, element: <UserProfilePage/> },
+            { path: PATHS.USER_PROFILE_PAGE(), element: <UserProfilePage/> },
             { path: PATHS.AUTHOR_PROFILE_PAGE, element: <AuthorProfilePage/> },
             { path: PATHS.HOME, element: <PostsListPage /> },
             { path: PATHS.BLOG, element: <PostsListPage /> },

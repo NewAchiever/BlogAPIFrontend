@@ -1,5 +1,5 @@
 import React, { useState, type ChangeEvent } from 'react';
-import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import type { LoginFormData, LoginResponse } from '../types';
 import { PATHS } from '@/routes/routes.config';
 import { useAuth } from '@/app/context/AuthContext';
@@ -8,7 +8,7 @@ import { saveAuthToken } from '@/utils/authToken';
 import { MindLeafBadge } from '@/assets/logos/MindLeafBadge';
 import { MindLeafLogo } from '@/assets/logos/MindLeafLogo';
 export default function Login() {
-  const { setUser, isLoggedIn, callAPI } = useAuth();
+  const { setUser, isLoggedIn, callAPI, setWelcomeState } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const message = location.state?.message;
@@ -46,7 +46,6 @@ export default function Login() {
       const response = await callAPI('/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-       
         body: JSON.stringify(formData),
       });
       
@@ -56,21 +55,21 @@ export default function Login() {
         throw new Error('Authentication failed');
       }
 
-      const user: LoginResponse = response.data;
-      setUser(user);
+      const user: LoginResponse = response.data.user;
+      
       if (response.data?.token) {
           saveAuthToken(
               response.data.token,
               response.data.expiresIn
           );
       }
-
       
-      // Redirect or update application auth state here
-      navigate(PATHS.BLOG, { 
-        state: { showWelcome: true, isFirstLogin: response.data.isFirstLogin },
-        replace: true }
-      );
+      setWelcomeState({
+        showWelcome: true,
+        isFirstLogin: response.data?.isFirstLogin
+      })
+
+      setUser(user);
     } catch (err) {
       if (err instanceof Error) {
         setError(err.message);
@@ -138,7 +137,7 @@ export default function Login() {
           </button>
         </form>
         <p style={styles.footerText}>
-          Don't have an account? <a href="/signup" style={styles.link}>Sign Up</a>
+          Don't have an account? <Link to={PATHS.SIGNUP} style={styles.link}>Sign Up</Link>
         </p>
         </div>
       </div>

@@ -21,6 +21,10 @@ interface PostFormState {
   tags: string;
   isPublished: boolean;
 }
+interface Tag{
+  id: number;
+  slug: string;
+}
 
 // ==========================================
 // COMPONENT
@@ -112,6 +116,60 @@ export default function CreatePostPage() {
     };
   }, []);
 
+  const [tagSearch, setTagSearch] = useState("");
+  const [availableTags, setAvailableTags] = useState<Tag[]>([]);
+  const [selectedTags, setSelectedTags] = useState<Tag[]>([]);
+  const searchTags = async (search: string) => {
+      try {
+          const response = await callAPI<Tag[]>(
+              `/tags/search/${encodeURIComponent(search)}`, {
+                method: 'GET'
+              }
+          );
+          if (response.success && response.data) {
+              
+              setAvailableTags(response.data);
+          }
+      } catch (error) {
+          console.error("Error searching tags:", error);
+      }
+  };
+  const handleTagSearch = (value: string) => {
+      setTagSearch(value);
+
+      if (!value.trim()) {
+          setAvailableTags([]);
+      }
+  };
+  const handleSelectTag = (tag: Tag) => {
+    setSelectedTags((prev) => {
+        if (prev.some((item) => item.id === tag.id)) {
+            return prev;
+        }
+
+          return [...prev, tag];
+      });
+
+      setTagSearch("");
+      setAvailableTags([]);
+  };
+
+  const handleRemoveTag = (tagId: number) => {
+      setSelectedTags((prev) =>
+          prev.filter((tag) => tag.id !== tagId)
+      );
+  };
+  useEffect(() => {
+    const search = tagSearch.trim();
+
+    if (!search) return;
+
+    const timeoutId = setTimeout(() => {
+        searchTags(search);
+    }, 300);
+
+    return () => clearTimeout(timeoutId);
+}, [tagSearch]);
 
   const writeRef = useRef<HTMLElement>(null);
   const mediaRef = useRef<HTMLElement>(null);
@@ -220,7 +278,15 @@ export default function CreatePostPage() {
         return updated;
       });
     }
+    if (name === 'tagSearch') {
+        setTagSearch(value);
+
+        if (!value.trim()) {
+            setAvailableTags([]);
+        }
+    }
   };
+
 
   // Convert raw local file uploads into accessible DOM browser URLs
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -282,7 +348,7 @@ export default function CreatePostPage() {
       }
 
       blogData.append('delta', JSON.stringify(delta));
-
+      blogData.append('tags', JSON.stringify(selectedTags));
       const response = await callAPI('/post/createpostnew', {
         method: 'POST',
         body: blogData,
@@ -745,16 +811,49 @@ export default function CreatePostPage() {
                 <label htmlFor="tags" className="block text-xs font-medium text-slate-600 mb-1">
                   Tags (Comma-separated)
                 </label>
+                <div className='flex flex-row flex-wrap gap-1 m-2'>
+                      {selectedTags.map((tag) => (
+                          <div 
+                            className='bg-gray-100 hover:bg-gray-300 rounded-sm px-2 py-1 text-gray-600 flex flex-row items-center gap-1'
+                            key={tag.id}>
+                              <span className=''>{tag.slug}</span>
+
+                              <button
+                                  type="button"
+                                  onClick={() => handleRemoveTag(tag.id)}
+                                  className='text-lg'
+                              >
+                                  ×
+                              </button>
+                          </div>
+                      ))}
+                  </div>
                 <input
                   form="create-post-form"
                   type="text"
                   id="tags"
-                  name="tags"
-                  value={formData.tags}
+                  name="tagSearch"
+                  value={tagSearch}
                   onChange={handleInputChange}
                   placeholder="react, tailwind, programming"
                   className="w-full rounded-lg border border-slate-200 px-3 py-2 text-slate-800 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 text-sm"
                 />
+                {availableTags.length > 0 && (
+                      <div className='flex flex-col w-full border border-1 rounded-xl border-slate-100'>
+                          {availableTags.map((tag) => (
+                              <button
+                                  type="button"
+                                  key={tag.id}
+                                  onClick={() => handleSelectTag(tag)}
+                                  className='p-1 hover:bg-gray-100'
+                              >
+                                  {tag.slug}
+                              </button>
+                          ))}
+                      </div>
+                  )}
+
+                  
               </div>
             </section>
           </aside>

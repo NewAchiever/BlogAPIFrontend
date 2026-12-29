@@ -6,18 +6,24 @@ import { Heart, MessageSquare, User, Loader2 } from 'lucide-react';
 import {type Post} from '../types';
 import { useAuth } from '@/app/context/AuthContext';
 import usePageTitle from '@/shared/hooks/usePageTitle';
+import OnboardingModal from '@/features/users/components/setProfileModal';
 export default function PostsListPage() {
+  const location = useLocation();
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [showWelcome, setShowWelcome] = useState<boolean>(false);
-
-
-  const location = useLocation();
-
-  const isFirstLogin = location.state?.isFirstLogin;
-  const { callAPI } = useAuth(); 
+  const [showWelcome, setShowWelcome] = useState<boolean | undefined>(false);
+  const [isFirstLogin, setIsFirstLogin] = useState<boolean | undefined>(false);
+  const [isOnBoardingModalOpen, setIsOnBoardingOpen] = useState<boolean>(true);
+  const [isOnBoardingComplete, setIsOnBoardingComplete] = useState<boolean>(false);
+  
+  const { callAPI, welcomeState, user } = useAuth(); 
   usePageTitle('Home');
+  
+  
+  if(isOnBoardingComplete){
+    window.location.reload();
+  }
   useEffect(() => {
     const fetchPosts = async () => {
       try {
@@ -32,6 +38,8 @@ export default function PostsListPage() {
         }
         const data: Post[] = response.data;
         
+        setShowWelcome(welcomeState?.showWelcome);
+        setIsFirstLogin(welcomeState?.isFirstLogin);      
         setPosts(data);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'An unknown error occurred');
@@ -60,7 +68,7 @@ export default function PostsListPage() {
     );
 
   };
-
+  
   // 4. Render Loading State
   if (loading) {
     return (
@@ -85,22 +93,25 @@ export default function PostsListPage() {
   
   return (
     <div className="min-h-screen bg-slate-50 py-10 px-4 sm:px-6 lg:px-8">
-      {
-        
+      
+      
+      <div className="max-w-4xl mx-auto">
+        {  
         isFirstLogin ? (
+          <>
+          { isOnBoardingModalOpen && <OnboardingModal isOpen={true} onClose={setIsOnBoardingOpen} onComplete={setIsOnBoardingComplete}/>}
           <div className='alert alert-success'>
-            <span>Welcome, <span className='capitalize'>Username</span>!<br/> This is your first login.</span>
-          </div>  
+            <span>Welcome, <span className='capitalize'>{user?.username}</span>!<br/> This is your first login.</span>
+          </div>
+          </>  
         ):(
           showWelcome ? (
               <div className='alert alert-success'>
-                <span>Welcome, <span className='capitalize'>Username</span>!<br/> We're glad to have you back.</span>
+                <span>Welcome, <span className='capitalize'>{user?.username}</span>!<br/> We're glad to have you back.</span>
               </div>
           ):(<></>)
         )
       }
-      
-      <div className="max-w-4xl mx-auto">
         <h1 className="text-3xl font-bold text-slate-900 mb-8">Latest Posts</h1>
 
         <div className="space-y-4">
@@ -109,22 +120,21 @@ export default function PostsListPage() {
 
             <article
               key={post.id}
-              className="flex flex-col sm:flex-row my-3 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md transition-shadow duration-200"
+              className="flex flex-row gap-4 sm:flex-row p-6 my-3 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md transition-shadow duration-200"
             >
               {/* Cover Image */}
-              <div className="sm:w-64 h-44 sm:h-auto shrink-0 bg-slate-100 overflow-hidden">
+              <div className="sm:w-64 w-64 h-32 sm:h-auto">
                 <img
                   src={post.cover_image || undefined}
-                  crossOrigin="use-credentials"
                   alt={post.title || 'coverPic'}
-                  className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  className="h-32 w-64 object-cover group-hover:scale-105 transition-transform duration-300"
                 />
               </div>
 
               {/* Content Side (Tighter top/bottom padding: py-4 px-5) */}
-              <div className="flex flex-col justify-between py-4 px-5 flex-1">
+              <div className="flex flex-col justify-between px-2 flex-1">
                 <div>
-                  <h2 className="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-1">
+                  <h2 className="text-lg capitalize text-left font-bold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-1">
                     {post.title}
                   </h2>
 
@@ -159,9 +169,11 @@ export default function PostsListPage() {
                   </div>
 
                   {/* Right: Author */}
-                  <div className="flex items-center space-x-1.5 text-slate-600">
-                    <User className="w-4 h-4 text-slate-400" />
-                    <span className="font-medium">{post.author}</span>
+                  <div className="flex justify-center items-center space-x-1.5 text-slate-600">
+                    <div className='h-5 w-5 rounded-xl'>
+                      <img className='h-5 w-5 object-cover rounded-xl' src={post.avatar}/>
+                    </div>
+                    <span className="font-medium capitalize">{post.author}</span>
                   </div>
                 </div>
               </div>

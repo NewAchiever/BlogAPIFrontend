@@ -8,8 +8,21 @@ import { useAuth } from '@/app/context/AuthContext';
 import { Navbar } from '../components/Navbar';
 import usePageTitle from '@/shared/hooks/usePageTitle';
 import BlogContent from '../components/BlogContent';
+
+export interface Tag{
+  id: number;
+  slug: string;
+}
+
+
+export interface UserBlogPermission{
+  canFollow: boolean;
+  canSave: boolean;
+}
+
 export interface BlogPostDetailData {
   id: number;
+  user_id: number;
   title: string;
   username: string;
   content: string;
@@ -20,16 +33,23 @@ export interface BlogPostDetailData {
   isSaved?: boolean;
   isFollowing?: boolean;
   comments: Comment[];
+  tags: Tag[];
+  excerpt :string;
+  readTime: string;
+  category: string;
+  permissions: UserBlogPermission;
 }
+
 
 export default function PostDetailPage() {
   const { postId } = useParams<{ postId: string }>();
   const [post, setPost] = useState<BlogPostDetailData | null>(null);
+  const [permissions, setPermissions] = useState<UserBlogPermission | null>(null);
   const [isPostSaved, setIsPostSaved] = useState(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [isFollowed, setIsFollowed] = useState<boolean | undefined>(false);
   const [error, setError] = useState<string | null>(null);
-  const { callAPI } = useAuth();
+  const { callAPI, user } = useAuth();
   const navigate = useNavigate();
   
   // 1. Fetch post details and comments from API
@@ -51,6 +71,8 @@ export default function PostDetailPage() {
         }
 
         const data: BlogPostDetailData = response.data;
+        
+        setPermissions(data.permissions);
         setPost(data);
         setIsFollowed(data.isFollowing);
         
@@ -196,10 +218,18 @@ export default function PostDetailPage() {
           <span>Back to blog posts</span>
         </Link>
 
-        {/* Post Title */}
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-6 leading-tight">
-          {post.title}
-        </h1>
+        <div className=''>
+          <div className='flex flex-row gap-2'>
+            <span className='flex items-center text-emerald-600 font-semibold  border border-emerald-200 px-2 rounded-xl bg-emerald-100'>{post.category}</span>
+            <span>{'\u25CF'}</span>
+            <span className='flex items-center text-gray-500'>{post.readTime}</span>
+          </div>
+          {/* Post Title */}
+          <h1 className="text-3xl capitalize text-left sm:text-4xl font-extrabold text-slate-900 mb-6 leading-tight">
+            {post.title}
+          </h1>
+          <span className='capitalize'>{post.excerpt}</span>
+        </div>
 
         {/* Metadata Header */}
         <div className="flex items-center justify-between pb-2 mb-2 border-slate-100 text-sm">
@@ -214,7 +244,8 @@ export default function PostDetailPage() {
             </div>
 
             <div className='flex flex-col gap-1'>
-              <span className="font-semibold text-left text-md pl-1 text-slate-700 capitalize">{post.username}</span>
+              <Link to={`/profile/${post.user_id}`}><span className="font-semibold text-left text-md pl-1 text-slate-700 capitalize">{post.username}</span></Link>
+              {permissions?.canFollow && 
               <button
                 className={`flex items-center space-x-1 px-3 py-1 rounded-full transition-colors ${
                   isFollowed
@@ -237,13 +268,13 @@ export default function PostDetailPage() {
                   )}
                   
                 
-              </button>
+              </button>}
             </div>
 
             
           </div>
           <div className='flex flex-row gap-2'>
-            <button
+            {permissions?.canSave && <button
               onClick={handleSave}
               className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-full transition-colors ${
                 post.isSaved
@@ -253,7 +284,7 @@ export default function PostDetailPage() {
             >
               <Bookmark className={`w-4 h-4 ${post.isSaved ? 'fill-current' : ''}`} />
               <span>Save</span>
-            </button>
+            </button>}
             <button
               onClick={handleLike}
               className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-full transition-colors ${
@@ -288,6 +319,12 @@ export default function PostDetailPage() {
         {/* Main Body */}
         <BlogContent content={post.content}/>
         
+        {/* Tags */}
+        <div className='flex flex-row flex-wrap gap-2'>
+              {post.tags?.map((tag) => {
+                  return (<div className='border border-emerald-400 text-sm bg-emerald-100 hover:bg-emerald-200 text-emerald-700 rounded-xl px-2 py-1'>#{tag.slug}</div>)
+              })}
+        </div>
 
         {/* Embedded Comment Section */}
         <CommentSection

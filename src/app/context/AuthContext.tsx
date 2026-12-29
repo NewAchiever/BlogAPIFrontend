@@ -1,14 +1,22 @@
 import { createContext, useEffect, useContext, useState, type ReactNode, } from "react";
 import { type User } from "@/features/users";
 import { fetchAPI } from "@/utils/fetchAPI";
-import { useNavigate, type NavigateFunction } from "react-router-dom";
+import { type NavigateFunction } from "react-router-dom";
 import { type ApiResponse } from "@/shared/types";
+
+export interface WelcomeData {
+  showWelcome: boolean;
+  isFirstLogin: boolean;
+}
+
 type AuthContextType = {
   user: User | null;
   setUser: (user: User | null) => void;
   isLoggedIn: boolean | null;
   setIsAuthLoading: (isAuthLoading: boolean) => void;
   isAuthLoading: boolean | null;
+  welcomeState: WelcomeData | null;
+  setWelcomeState: (data: WelcomeData) => void;
   callAPI: <T = any,>(
         url: string,
         options?: RequestInit
@@ -42,7 +50,7 @@ export function AuthProvider({ children, navigate }: AuthProviderProps) {
   const [isAuthLoading, setIsAuthLoading] = useState<boolean | null>(true);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const isLoggedIn = user !== null;
-
+  const [welcomeState, setWelcomeState] = useState<WelcomeData | null>(null);
   const callAPI = <T,>(
     url: string,
     options: RequestInit = {},
@@ -68,7 +76,11 @@ export function AuthProvider({ children, navigate }: AuthProviderProps) {
     }
   };
 
-  initializeAuth();
+  if(!isLoggedIn){
+    initializeAuth();
+  }
+
+  
 }, []);
 
   return (
@@ -79,6 +91,8 @@ export function AuthProvider({ children, navigate }: AuthProviderProps) {
         isLoggedIn,
         setIsAuthLoading,
         isAuthLoading,
+        welcomeState, 
+        setWelcomeState,
         callAPI,
         unreadNotifications,
         setUnreadNotifications

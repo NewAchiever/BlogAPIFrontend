@@ -21,11 +21,6 @@ const [success, setSuccess] = useState(false);
 const navigate = useNavigate();
 setIsAuthLoading(false);
 usePageTitle('Signup');
-useEffect(() => {
-  if(isLoggedIn){
-    navigate('/');
-  }
-}, [])
 
 // Handle typing inputs safely
 const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
