@@ -32,6 +32,7 @@ export default function CreatePostPage() {
   const [error, setError] = useState<string | null>(null);
   const [selectedTags, setSelectedTags] = useState<Tag[]>([]);
   const [activeSection, setActiveSection] = useState<'write' | 'media' | 'seo'>('write');
+  const [isLoaded, setIsLoaded] = useState<boolean>(true);
   const [showPreview, setShowPreview] = useState<boolean>(false);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [postId, setPostId] = useState<string | number | null>(null);
@@ -110,7 +111,7 @@ export default function CreatePostPage() {
       if (!response.success) {
         throw new Error('Something went wrong.');
       }
-
+      
       isDirtyRef.current = false;
       setTimeout(() => {
         setIsSubmitting(false);
@@ -138,8 +139,6 @@ export default function CreatePostPage() {
       setIsSubmitting={setIsSubmitting}
       saveStatus={saveStatus}
       setSaveStatus={setSaveStatus}
-      postId={postId}
-      setPostId={setPostId}
       activeSection={activeSection}
       setActiveSection={setActiveSection}
       showPreview={showPreview}
@@ -147,6 +146,7 @@ export default function CreatePostPage() {
       isEditorFocused={isEditorFocused}
       setIsEditorFocused={setIsEditorFocused}
       blocker={blocker}
+      isDataLoaded={isLoaded}
     />
   );
 }

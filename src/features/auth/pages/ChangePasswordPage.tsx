@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import usePageTitle from '@/shared/hooks/usePageTitle';
+import { useAuth } from '@/app/context/AuthContext';
+import { useNavigate } from 'react-router-dom';
 interface ChangePasswordFormState {
   currentPassword: string;
   newPassword: string;
@@ -12,7 +14,8 @@ export default function ChangePasswordPage(){
     newPassword: '',
     confirmPassword: '',
   });
-
+  const {callAPI, user} = useAuth();
+  const navigate = useNavigate();
   const [showPasswords, setShowPasswords] = useState({
     current: false,
     new: false,
@@ -34,13 +37,13 @@ export default function ChangePasswordPage(){
     setShowPasswords((prev) => ({ ...prev, [field]: !prev[field] }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
     setSuccessMessage(null);
 
-    if (formData.newPassword.length < 8) {
-      setErrorMessage('New password must be at least 8 characters long.');
+    if (formData.newPassword.length < 5) {
+      setErrorMessage('New password must be at least 5 characters long.');
       return;
     }
 
@@ -56,15 +59,21 @@ export default function ChangePasswordPage(){
 
     setIsLoading(true);
 
-    setTimeout(() => {
+    const response = await callAPI('/auth/changepassword', {
+      method: 'POST',
+      body : JSON.stringify({
+        newPassword: formData.newPassword,
+        userId: user?.id
+      })
+    })
+
+    if(response.success){
       setIsLoading(false);
       setSuccessMessage('Your password has been changed successfully.');
-      setFormData({
-        currentPassword: '',
-        newPassword: '',
-        confirmPassword: '',
-      });
-    }, 1200);
+    }
+    else{
+      setErrorMessage('Something went wrong');
+    }
   };
 
   return (

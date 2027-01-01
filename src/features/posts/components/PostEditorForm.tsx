@@ -4,7 +4,6 @@ import { useAuth } from '@/app/context/AuthContext';
 import { useNavigate, useBlocker, type Blocker } from 'react-router-dom';
 import usePageTitle from '@/shared/hooks/usePageTitle';
 import FullPostEditor from './RichTextEditor';
-import { type EditorOutput } from '../components/RichTextEditor';
 import Delta from 'quill-delta';
 
 // ==========================================
@@ -49,9 +48,7 @@ interface PostEditorFormProps{
     isSubmitting: boolean;
     setIsSubmitting: Dispatch<SetStateAction<boolean>>;
     saveStatus: 'idle' | 'saving' | 'saved' | 'error';
-    setSaveStatus: Dispatch<SetStateAction<'idle' | 'saving' | 'saved' | 'error'>>
-    postId: string | number | null;
-    setPostId: Dispatch<SetStateAction<string | number | null>>;
+    setSaveStatus: Dispatch<SetStateAction<'idle' | 'saving' | 'saved' | 'error'>>;
     activeSection: 'write' | 'media' | 'seo';
     setActiveSection: Dispatch<SetStateAction<'write' | 'media' | 'seo'>>;
     showPreview: boolean;
@@ -408,7 +405,7 @@ useEffect(() => {
               disabled={isSubmitting}
               className="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-emerald-700 rounded-lg shadow-xs hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-600 disabled:opacity-50 transition-colors"
             >
-              {isSubmitting ? 'Saving...' : formData.isPublished ? 'Publish Post' : 'Save Draft'}
+              {isSubmitting ? 'Saving...' : formData?.isPublished ? 'Publish Post' : 'Save Draft'}
             </button>
           </div>
         </div>
@@ -449,9 +446,9 @@ useEffect(() => {
             </div>
 
             <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden transition-all duration-200">
-              {formData.coverImage ? (
+              {formData?.coverImage ? (
                 <img
-                  src={formData.coverImageTmpPath || undefined}
+                  src={formData?.coverImageTmpPath || undefined}
                   crossOrigin="use-credentials"
                   alt="Cover preview card mockup"
                   className="w-full h-56 object-cover"
@@ -478,15 +475,15 @@ useEffect(() => {
 
               <div className="p-6">
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 mb-3">
-                  {formData.category}
+                  {formData?.category}
                 </span>
 
                 <h3 className="text-xl font-bold text-slate-900 mb-2 break-words leading-tight">
-                  {formData.title || <span className="text-slate-300 italic">Untitled Blog Entry</span>}
+                  {formData?.title || <span className="text-slate-300 italic">Untitled Blog Entry</span>}
                 </h3>
 
                 <p className="text-slate-600 text-sm mb-4 line-clamp-3 break-words">
-                  {formData.excerpt || (
+                  {formData?.excerpt || (
                     <span className="text-slate-300 italic">
                       Your short description or post summary text snippet preview shows up right here...
                     </span>
@@ -494,8 +491,8 @@ useEffect(() => {
                 </p>
 
                 <div className="flex flex-wrap gap-1.5 mb-5">
-                  {formData.tags ? (
-                    formData.tags.map(
+                  {formData?.tags ? (
+                    formData?.tags.map(
                       (tag) =>
                         tag.slug.trim() !== '' && (
                           <span
@@ -520,12 +517,12 @@ useEffect(() => {
                   </div>
                   <span
                     className={`font-semibold uppercase tracking-wider text-[10px] px-2 py-0.5 rounded ${
-                      formData.isPublished
+                      formData?.isPublished
                         ? 'bg-emerald-50 text-emerald-700'
                         : 'bg-amber-50 text-amber-700'
                     }`}
                   >
-                    {formData.isPublished ? '● Ready to Publish' : '○ Draft'}
+                    {formData?.isPublished ? '● Ready to Publish' : '○ Draft'}
                   </span>
                 </div>
               </div>
@@ -554,7 +551,7 @@ useEffect(() => {
                 id="title"
                 name="title"
                 required
-                value={formData.title}
+                value={formData?.title}
                 onChange={handleInputChange}
                 placeholder="e.g., Understanding Tailwind Custom Layout Systems"
                 className="w-full text-2xl sm:text-3xl font-bold text-slate-900 placeholder:text-slate-300 border-b border-slate-100 pb-4 mb-5 focus:border-emerald-600 focus:outline-none transition-colors"
@@ -608,10 +605,10 @@ useEffect(() => {
                 <h2 className="text-sm font-semibold text-slate-900 mb-3">Cover &amp; Status</h2>
                 <label className="block text-xs font-medium text-slate-600 mb-1.5">Cover Image</label>
 
-                {formData.coverImage ? (
+                {formData?.coverImage ? (
                   <div className="relative rounded-xl overflow-hidden border border-slate-200">
                     <img
-                      src={formData.coverImageTmpPath || undefined}
+                      src={formData?.coverImageTmpPath || undefined}
                       crossOrigin="use-credentials"
                       alt="Uploaded form banner"
                       className="w-full h-44 object-cover"
@@ -672,7 +669,7 @@ useEffect(() => {
                     id="isPublished"
                     name="isPublished"
                     type="checkbox"
-                    checked={formData.isPublished}
+                    checked={formData?.isPublished}
                     onChange={handleInputChange}
                     className="h-4 w-4 text-emerald-700 border-slate-300 rounded focus:ring-emerald-600 cursor-pointer"
                   />
@@ -713,7 +710,7 @@ useEffect(() => {
                   type="text"
                   id="slug"
                   name="slug"
-                  value={formData.slug}
+                  value={formData?.slug}
                   onChange={handleInputChange}
                   placeholder="auto-generated-slug"
                   className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-slate-600 focus:bg-white focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 text-xs font-mono"
@@ -729,7 +726,7 @@ useEffect(() => {
                   form="create-post-form"
                   id="category"
                   name="category"
-                  value={formData.category}
+                  value={formData?.category}
                   onChange={handleInputChange}
                   className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 text-sm"
                 >
@@ -747,7 +744,7 @@ useEffect(() => {
                     Short Excerpt
                   </label>
                   <span className="text-[11px] text-slate-400">
-                    {formData.excerpt.length}/160 characters
+                    {formData?.excerpt.length}/160 characters
                   </span>
                 </div>
                 <textarea
@@ -756,7 +753,7 @@ useEffect(() => {
                   name="excerpt"
                   rows={3}
                   maxLength={160}
-                  value={formData.excerpt}
+                  value={formData?.excerpt}
                   onChange={handleInputChange}
                   placeholder="Provide a brief summary for card decks and SEO modules..."
                   className="w-full rounded-lg border border-slate-200 px-3 py-2 text-slate-800 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 text-sm resize-none"

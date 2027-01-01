@@ -9,7 +9,7 @@ type QuillValue = React.ComponentProps<typeof ReactQuill>['value'];
 interface PostEditorProps {
   /* Pass saved Delta object or HTML string when editing an existing post */
   initialContent?: QuillValue;
-  isDataLoaded: false;
+  isDataLoaded: boolean;
   /* Endpoint to send the FormData to */
   submitUrl?: string;
   /* Optional callback after successful save */
