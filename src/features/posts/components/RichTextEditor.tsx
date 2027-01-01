@@ -7,16 +7,16 @@ import { useAuth } from '@/app/context/AuthContext';
 type QuillValue = React.ComponentProps<typeof ReactQuill>['value'];
 
 interface PostEditorProps {
-  /** Pass saved Delta object or HTML string when editing an existing post */
+  /* Pass saved Delta object or HTML string when editing an existing post */
   initialContent?: QuillValue;
-  /** Endpoint to send the FormData to */
+  isDataLoaded: false;
+  /* Endpoint to send the FormData to */
   submitUrl?: string;
-  /** Optional callback after successful save */
+  /* Optional callback after successful save */
   onSuccess?: (responseData: unknown) => void;
   onChange: (data: EditorOutput) => void;
   isDirtyRef?: React.RefObject<boolean> 
 }
-
 
 
 export interface EditorOutput {
@@ -28,6 +28,7 @@ export interface EditorOutput {
 
 export default function FullPostEditor({
   initialContent = '',
+  isDataLoaded = false,
   submitUrl = '/post/createpost_2',
   onChange,
   onSuccess,
@@ -53,12 +54,6 @@ export default function FullPostEditor({
 
     Quill.register(Image, true);
 
-    // Sync editor if initialContent loads asynchronously (e.g., from a fetch request)
-    useEffect(() => {
-        if (initialContent) {
-        setContent(initialContent);
-        }
-    }, [initialContent]);
 
     // Helper to emit HTML, Delta, and active pending files up to parent
     const emitChange = () => {
@@ -85,6 +80,15 @@ export default function FullPostEditor({
         });
     };
 
+    useEffect(() => {
+      if(!isDataLoaded){
+        return;
+      }
+      const quill = quillRef.current;
+      if (!quill) return;
+      
+      setContent(initialContent);
+    }, [isDataLoaded])
 
     // Helper to create a blob URL, track the File, and insert it into Quill
     const insertTempImage = (file: File) => {
@@ -222,7 +226,7 @@ export default function FullPostEditor({
       setIsSubmitting(false);
     }
   };
-
+  console.log(content, "cccccc");
   return ( 
 
     <ReactQuill
